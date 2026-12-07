@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MessBackup – Swiggy Food for Thought prototype</title>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--tx:#1c1b1a;--mu:#6b6761;--ac:#fc8019;--ac2:#e46d0a;--ok:#1a8a4a;--bd:#e5e0d8;--wa:#b4231a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141312;--card:#201f1d;--tx:#f2efea;--mu:#a29d95;--bd:#34312d;--ok:#4cc77f;--wa:#ff7b70}}
+:root[data-theme="dark"]{--bg:#141312;--card:#201f1d;--tx:#f2efea;--mu:#a29d95;--bd:#34312d;--ok:#4cc77f;--wa:#ff7b70}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.phone{background:var(--card);border:1px solid var(--bd);border-radius:22px;overflow:hidden;min-height:640px;display:flex;flex-direction:column}
+.top{background:var(--ac);color:#fff;padding:14px 16px}
+.top h1{margin:0;font-size:18px}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:10px;padding:3px;margin-top:10px}
+.seg button{flex:1;background:transparent;padding:6px;font-size:13px}.seg button.on{background:#fff;color:var(--ac2)}
+main{padding:14px 16px;flex:1}
+h2{font-size:15px;margin:0 0 10px}
+.card{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok);font-weight:600}.wa{color:var(--wa);font-weight:600}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--ac);color:#fff;font-weight:600}
+button:hover{background:var(--ac2)}button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.g.on{border-color:var(--ac);color:var(--ac2)}button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:5px 12px;font-size:13px}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--bd);color:var(--mu)}
+.prog{height:8px;background:var(--bg);border-radius:4px;margin:6px 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:8px 0 8px 26px;position:relative;color:var(--mu)}
+.steps li:before{content:"";position:absolute;left:4px;top:13px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bd)}
+.steps li.d{color:var(--tx)}.steps li.d:before{background:var(--ok);border-color:var(--ok)}
+.side{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border-radius:10px;padding:10px;max-height:300px;overflow:auto}
+.log div{margin-bottom:6px}.log b{color:var(--ac)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.foot{padding:12px 16px;border-top:1px solid var(--bd)}.foot button{width:100%}
+</style></head><body>
+<div class="wrap">
+<div class="phone">
+ <div class="top"><div class="row"><h1>MessBackup</h1><span class="pill" id="lf" style="background:#fff;color:var(--ac2)"></span></div>
+  <div class="seg"><button id="t1" class="on" onclick="tab('s')">Student</button><button id="t2" onclick="tab('r')">Partner</button><button id="t3" onclick="tab('p')">Plan</button><button id="t4" onclick="tab('i')">Impact</button></div></div>
+ <main id="main"></main>
+ <div class="foot" id="foot" style="display:none"></div>
+</div>
+<aside class="side">
+ <h2>The idea</h2>
+ <p class="mu">For hostel students the mess is the default meal and Swiggy is the occasional treat. MessBackup turns bad-mess-menu days into planned Swiggy orders: students rate the menu, and on low-rated meals they swap to a mess-priced meal (up to ₹110) in a pre-booked batched slot. Restaurants see the demand ahead of time.</p>
+ <h2>Swiggy MCP activity <span class="pill">simulated calls</span></h2>
+ <div class="log" id="log"><div class="mu">Waiting for first action…</div></div>
+ <p class="mu" style="margin-bottom:0">Menus, ratings and restaurants are mock data standing in for live Swiggy MCP responses.</p>
+</aside>
+</div>
+<script>
+var D=[{d:"Today",m:["Lauki sabzi","Dal tadka","Jeera rice","Roti"],r:2.1,skip:62},{d:"Tomorrow",m:["Paneer curry","Dal fry","Rice","Roti"],r:3.8,skip:18},{d:"Day 3",m:["Cabbage poriyal","Sambar","Rice","Curd"],r:2.4,skip:54},{d:"Day 4",m:["Rajma","Rice","Roti","Salad"],r:4.2,skip:12}];
+var O=[{n:"Paneer wrap + fries",r:"Roll Republic",p:99,g:["veg","light"]},{n:"Egg fried rice",r:"Wok Street",p:109,g:["nonveg"]},{n:"Half chicken biryani",r:"Biryani Bowl Co.",p:129,g:["nonveg","spicy"]},{n:"Rajma chawal bowl",r:"Home Kitchen",p:89,g:["veg"]},{n:"Masala dosa + coffee",r:"Dosa Junction",p:119,g:["veg","light"]},{n:"Schezwan noodles",r:"Wok Street",p:105,g:["veg","spicy"]}];
+var CAP=110,SL=["8:15 PM","8:30 PM","8:45 PM"],base=[12,22,9],add=[0,0,0];
+var S={v:"s",scr:"home",day:0,f:"all",pick:null,slot:1,left:5,voted:{}};
+function $(i){return document.getElementById(i)}
+function log(f,a){var l=$("log");if(l.firstChild&&l.firstChild.className==="mu")l.innerHTML="";var d=document.createElement("div");d.innerHTML="<b>swiggy_mcp."+f+"</b>("+a+")";l.appendChild(d);l.scrollTop=l.scrollHeight}
+function foot(h){var f=$("foot");f.style.display=h?"block":"none";f.innerHTML=h||""}
+function tab(v){S.v=v;["s","r","p","i"].forEach(function(k,j){$("t"+(j+1)).className=k===v?"on":""});({s:home,r:rest,p:plan,i:impact})[v]()}
+function home(){S.scr="home";foot("");$("lf").textContent="Mess Plus · "+S.left+" swaps left";
+ var x=D[S.day],h='<div class="chips">';
+ D.forEach(function(d,i){h+='<button class="g'+(i===S.day?" on":"")+'" onclick="S.day='+i+';home()">'+d.d+'</button>'});
+ h+='</div><div class="card"><div class="row"><b>Hostel mess · dinner</b><span class="pill">Block C</span></div><div class="mu" style="margin:6px 0">'+x.m.join(" · ")+'</div>';
+ h+='<div class="row"><span>Block rating <b>'+x.r.toFixed(1)+'/5</b></span><span class="'+(x.skip>40?"wa":"mu")+'">'+x.skip+'% likely to skip</span></div><div class="prog"><i style="width:'+x.skip+'%"></i></div>';
+ h+='<div class="row"><span class="mu">Rate this menu</span><span><button class="g'+(S.voted[S.day]==="u"?" on":"")+'" onclick="vote(\'u\')">👍</button> <button class="g'+(S.voted[S.day]==="d"?" on":"")+'" onclick="vote(\'d\')">👎</button></span></div></div>';
+ if(x.skip>40)h+='<div class="card"><b>Not feeling this menu?</b><div class="mu" style="margin:4px 0 10px">Swap to a Swiggy meal up to ₹'+CAP+', delivered in a batched hostel-gate slot.</div><button onclick="swaps()" '+(S.left?"":"disabled")+'>See swap options</button></div>';
+ else h+='<div class="card mu">The mess menu looks fine for this day, so no swap is suggested.</div>';
+ $("main").innerHTML=h;log("get_user_preferences","diet:'veg', area:'Hostel 3'")}
+function vote(t){var x=D[S.day];if(S.voted[S.day])return;S.voted[S.day]=t;x.r=Math.max(1,Math.min(5,x.r+(t==="u"?.1:-.1)));x.skip=Math.max(5,Math.min(95,x.skip+(t==="u"?-2:2)));log("record_feedback","menu:'"+D[S.day].d+"', vote:'"+t+"'");home()}
+function swaps(){S.scr="swap";var h='<div class="row"><h2>Swap options</h2><button class="g" onclick="home()">Back</button></div><div class="chips">';
+ [["all","All"],["veg","Veg"],["nonveg","Non-veg"],["spicy","Spicy"],["light","Light"]].forEach(function(c){h+='<button class="g'+(S.f===c[0]?" on":"")+'" onclick="S.f=\''+c[0]+'\';swaps()">'+c[1]+'</button>'});
+ h+='</div>';
+ O.forEach(function(o,i){if(S.f!=="all"&&o.g.indexOf(S.f)<0)return;var e=Math.max(0,o.p-CAP);
+  h+='<div class="card row"><div><b>'+o.n+'</b><div class="mu">'+o.r+' · ₹'+o.p+' incl. delivery</div></div><div style="text-align:right"><div class="'+(e?"wa":"ok")+'">'+(e?"+₹"+e:"Covered")+'</div><button onclick="pick('+i+')" style="margin-top:4px;padding:4px 12px">Pick</button></div></div>'});
+ $("main").innerHTML=h;foot("");log("search_menu","budget_cap:"+CAP+", filter:'"+S.f+"'")}
+function pick(i){S.pick=i;slot()}
+function slot(){S.scr="slot";var o=O[S.pick],h='<div class="row"><h2>Choose delivery slot</h2><button class="g" onclick="swaps()">Back</button></div><div class="card"><b>'+o.n+'</b><div class="mu">'+o.r+'</div></div><div class="mu" style="margin-bottom:6px">Orders in one slot ride together to the hostel gate.</div>';
+ SL.forEach(function(s,i){h+='<div class="card row" style="'+(S.slot===i?"border-color:var(--ac)":"")+'"><div><b>'+s+'</b><div class="mu">'+(base[i]+add[i])+' students already in this slot</div></div><button class="g'+(S.slot===i?" on":"")+'" onclick="S.slot='+i+';slot()">'+(S.slot===i?"Selected":"Select")+'</button></div>'});
+ $("main").innerHTML=h;var e=Math.max(0,o.p-CAP);foot('<button onclick="confirmOrder()">Confirm swap · pay ₹'+e+' extra</button>')}
+function confirmOrder(){S.scr="done";var o=O[S.pick];S.left--;add[S.slot]++;var n=base[S.slot]+add[S.slot];
+ log("place_order","item:'"+o.n+"', slot:'"+SL[S.slot]+"', plan:'mess_plus'");$("lf").textContent="Mess Plus · "+S.left+" swaps left";
+ $("main").innerHTML='<h2>Swap booked</h2><div class="card"><div class="row"><b>'+o.n+'</b><span class="ok">'+SL[S.slot]+'</span></div><div class="mu">Pickup at hostel gate. Your mess meal is marked as skipped.</div></div><ul class="steps" id="st"><li>Swap confirmed and added to slot</li><li>Restaurant preparing batch</li><li>Rider picked up '+n+' orders</li><li>Arrived at hostel gate</li></ul><div class="card"><div class="row"><b>Impact</b><span class="pill">Swiggy view</span></div><div class="mu">1 extra off-peak order · batched with '+(n-1)+' others into one rider run · restaurant told ahead of time.</div></div>';
+ foot('<button class="g" onclick="home()">Back to mess menu</button>');
+ var l=document.querySelectorAll("#st li"),i=0;(function nx(){if(S.scr!=="done"||i>=l.length)return;l[i].className="d";if(i===2)log("track_order","status:'picked_up'");i++;setTimeout(nx,1400)})()}
+function rest(){S.scr="rest";foot("");$("lf").textContent="Restaurant view";var t=0,h='<h2>Tonight’s forecast · Hostel 3</h2><div class="mu" style="margin-bottom:10px">Predicted from mess-menu ratings and booked swaps, so the kitchen can prep batches early.</div>';
+ SL.forEach(function(s,i){var n=base[i]+add[i];t+=n;h+='<div class="card"><div class="row"><b>'+s+'</b><span>'+n+' orders</span></div><div class="prog"><i style="width:'+Math.min(100,n*3)+'%"></i></div></div>'});
+ h+='<div class="card"><div class="row"><b>Total booked tonight</b><span class="ok">'+t+'</span></div><div class="mu">Demand is known 24 hours ahead, which reduces waste and rider idle time.</div></div>';
+ $("main").innerHTML=h;log("get_demand_forecast","area:'Hostel 3', date:'today'")}
+function slid(id,l,min,max,val,fn){return '<div class="card"><div class="row"><span>'+l+'</span><b id="'+id+'v"></b></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'" oninput="'+fn+'()"></div>'}
+function plan(){S.scr="plan";foot("");$("lf").textContent="Mess Plus";$("main").innerHTML='<h2>Pick your Mess Plus plan</h2><div class="mu" style="margin-bottom:10px">Assumes ₹70 per mess meal. Replace with your campus survey numbers.</div>'+slid("sk","Mess meals you skip per month",0,24,10,"calcP")+'<div class="card" id="po"></div>';calcP();log("get_subscription_plans","segment:'student'")}
+function calcP(){var s=+$("sk").value;$("skv").textContent=s;var t=s<=4?4:s<=8?8:12,pr={4:299,8:499,12:699}[t],u=Math.min(s,t);$("po").innerHTML='<div class="row"><b>Recommended: '+t+' swaps a month</b><span class="ok">₹'+pr+'</span></div><div class="mu" style="margin-top:6px">You would use about '+u+' swaps, so each costs about ₹'+Math.round(pr/Math.max(u,1))+'. Your skipped mess meals are worth about ₹'+(s*70)+' that you already pay for.</div>'}
+function impact(){S.scr="imp";foot("");$("lf").textContent="Business case";$("main").innerHTML='<h2>Business impact model</h2><div class="mu" style="margin-bottom:10px">Placeholder assumptions. Replace with your research.</div>'+slid("a1","Students on campus",500,10000,2000,"calcI")+slid("a2","Adoption (%)",1,50,15,"calcI")+slid("a3","Swaps per user per month",2,12,6,"calcI")+slid("a4","Contribution per swap (₹)",5,60,25,"calcI")+'<div class="card" id="io"></div>';calcI();log("get_order_history","scope:'campus_pilot'")}
+function calcI(){var s=+$("a1").value,a=+$("a2").value,w=+$("a3").value,c=+$("a4").value;$("a1v").textContent=s;$("a2v").textContent=a+"%";$("a3v").textContent=w;$("a4v").textContent="₹"+c;var u=Math.round(s*a/100),o=u*w;$("io").innerHTML='<div class="row"><span>Active users</span><b>'+u+'</b></div><div class="row"><span>Extra orders a month</span><b>'+o+'</b></div><div class="row"><span>Monthly contribution</span><b class="ok">₹'+(o*c).toLocaleString("en-IN")+'</b></div><div class="row"><span>Rider runs (12 orders each)</span><b>'+Math.ceil(o/12)+'</b></div>'}
+home();
+</script></body></html>
